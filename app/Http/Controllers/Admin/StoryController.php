@@ -50,7 +50,8 @@ class StoryController extends Controller
         $story->status = $data['status'];
 
         if ($request->hasFile('cover_image')) {
-            $story->cover_image = $request->file('cover_image')->store('stories/covers', 'public');
+            $stored = $request->file('cover_image')->store('stories/covers', 'public');
+            $story->cover_image = $stored === false ? null : $stored;
         }
 
         if ($data['status'] === 'published') {
@@ -102,7 +103,8 @@ class StoryController extends Controller
             if ($story->cover_image) {
                 Storage::disk('public')->delete($story->cover_image);
             }
-            $story->cover_image = $request->file('cover_image')->store('stories/covers', 'public');
+            $stored = $request->file('cover_image')->store('stories/covers', 'public');
+            $story->cover_image = $stored === false ? $story->cover_image : $stored;
         }
 
         $story->save();

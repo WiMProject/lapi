@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Author;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Story;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,13 +29,16 @@ class StoryController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('author/stories/create');
+        return Inertia::render('author/stories/create', [
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'synopsis' => ['nullable', 'string', 'max:1000'],
             'content' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'max:2048'],
@@ -44,6 +48,7 @@ class StoryController extends Controller
         $story = new Story;
         $story->user_id = $request->user()->id;
         $story->title = $data['title'];
+        $story->category_id = $data['category_id'] ?? null;
         $story->slug = Story::generateSlug($data['title']);
         $story->synopsis = $data['synopsis'] ?? null;
         $story->content = $data['content'];
@@ -70,6 +75,7 @@ class StoryController extends Controller
 
         return Inertia::render('author/stories/edit', [
             'story' => $story,
+            'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
@@ -79,6 +85,7 @@ class StoryController extends Controller
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'category_id' => ['nullable', 'exists:categories,id'],
             'synopsis' => ['nullable', 'string', 'max:1000'],
             'content' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'max:2048'],
@@ -87,6 +94,7 @@ class StoryController extends Controller
         ]);
 
         $story->title = $data['title'];
+        $story->category_id = $data['category_id'] ?? null;
         $story->synopsis = $data['synopsis'] ?? null;
         $story->content = $data['content'];
         $story->status = $data['status'];

@@ -5,16 +5,24 @@ type Story = {
     id: number;
     title: string;
     slug: string;
+    category_id: number | null;
     synopsis: string | null;
     content: string;
     cover_image: string | null;
     status: string;
 };
 
-export default function AdminStoryEdit({ story }: { story: Story }) {
+export default function AdminStoryEdit({
+    story,
+    categories,
+}: {
+    story: Story;
+    categories: any[];
+}) {
     const { data, setData, post, processing, errors } = useForm({
         _method: 'put',
         title: story.title,
+        category_id: story.category_id ?? '',
         synopsis: story.synopsis ?? '',
         content: story.content,
         cover_image: null as File | null,
@@ -67,6 +75,26 @@ export default function AdminStoryEdit({ story }: { story: Story }) {
                                 {errors.title}
                             </p>
                         )}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium">
+                            Category
+                        </label>
+                        <select
+                            value={data.category_id}
+                            onChange={(e) =>
+                                setData('category_id', e.target.value)
+                            }
+                            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        >
+                            <option value="">None</option>
+                            {categories.map((cat: any) => (
+                                <option key={cat.id} value={cat.id}>
+                                    {cat.name}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
                     <div>

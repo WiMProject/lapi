@@ -1,11 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Bookmark,
     BookOpen,
     ClipboardList,
     Flag,
     FolderGit2,
     LayoutGrid,
     Library,
+    MessageSquare,
     PenTool,
     Users,
 } from 'lucide-react';
@@ -41,6 +43,11 @@ export function AppSidebar() {
             href: stories.index(),
             icon: Library,
         },
+        {
+            title: 'Bookmarks',
+            href: '/bookmarks',
+            icon: Bookmark,
+        },
     ];
 
     if (auth?.user?.role === 'author' || auth?.user?.role === 'admin') {
@@ -61,8 +68,15 @@ export function AppSidebar() {
 
     if (auth?.user?.role === 'admin') {
         mainNavItems.push(
+            {
+                title: 'Admin Dashboard',
+                href: '/admin/dashboard',
+                icon: LayoutGrid,
+            },
             { title: 'Manage Stories', href: '/admin/stories', icon: BookOpen },
+            { title: 'Categories', href: '/admin/categories', icon: Library },
             { title: 'Users', href: '/admin/users', icon: Users },
+            { title: 'Comments', href: '/admin/comments', icon: MessageSquare },
             { title: 'Reports', href: '/admin/reports', icon: Flag },
             {
                 title: 'Applications',

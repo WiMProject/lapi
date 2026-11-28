@@ -10,8 +10,11 @@ type Story = {
     synopsis: string | null;
     cover_image: string | null;
     published_at: string | null;
+    category?: { id: number; name: string; slug: string } | null;
     author?: { id: number; name: string } | null;
 };
+
+type Category = { id: number; name: string; slug: string };
 
 type Paginator<T> = {
     data: T[];
@@ -21,9 +24,14 @@ type Paginator<T> = {
 };
 
 export default function StoriesIndex() {
-    const { stories: paginator, filters } = usePage<{
+    const {
+        stories: paginator,
+        filters,
+        categories,
+    } = usePage<{
         stories: Paginator<Story>;
-        filters: { q?: string };
+        filters: { q?: string; category?: string };
+        categories: Category[];
     }>().props;
 
     const [q, setQ] = useState(filters?.q ?? '');
@@ -32,7 +40,15 @@ export default function StoriesIndex() {
         e.preventDefault();
         router.get(
             stories.index.url(),
-            { q },
+            { q, category: filters?.category },
+            { preserveState: true, replace: true },
+        );
+    };
+
+    const changeCategory = (slug: string) => {
+        router.get(
+            stories.index.url(),
+            { q: filters?.q, category: slug },
             { preserveState: true, replace: true },
         );
     };
@@ -61,6 +77,26 @@ export default function StoriesIndex() {
                     </form>
                 </div>
 
+                {categories && categories.length > 0 && (
+                    <div className="mb-6 flex flex-wrap gap-2">
+                        <button
+                            onClick={() => changeCategory('')}
+                            className={`rounded-full border px-3 py-1 text-sm ${!filters?.category ? 'bg-primary text-primary-foreground' : ''}`}
+                        >
+                            All
+                        </button>
+                        {categories.map((cat) => (
+                            <button
+                                key={cat.id}
+                                onClick={() => changeCategory(cat.slug)}
+                                className={`rounded-full border px-3 py-1 text-sm ${filters?.category === cat.slug ? 'bg-primary text-primary-foreground' : ''}`}
+                            >
+                                {cat.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 {paginator.data.length === 0 ? (
                     <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
                         No stories found.
@@ -85,6 +121,11 @@ export default function StoriesIndex() {
                                     </div>
                                 )}
                                 <div className="p-4">
+                                    {story.category && (
+                                        <span className="mb-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs">
+                                            {story.category.name}
+                                        </span>
+                                    )}
                                     <h2 className="line-clamp-2 text-lg font-semibold group-hover:text-primary">
                                         {story.title}
                                     </h2>

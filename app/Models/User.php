@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,10 +17,14 @@ use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
+ * @use HasFactory<UserFactory>
+ *
  * @property int $id
  * @property string $name
  * @property string $email
  * @property string $role
+ * @property string $status
+ * @property CarbonImmutable|null $banned_at
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -29,24 +34,20 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'status'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'banned_at' => 'immutable_datetime',
         ];
     }
 
@@ -55,9 +56,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === 'admin';
     }
 
-    public function isUser(): bool
+    public function isAuthor(): bool
+    {
+        return $this->role === 'author' || $this->role === 'admin';
+    }
+
+    public function isReader(): bool
     {
         return $this->role === 'user';
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active' && $this->banned_at === null;
     }
 
     /**
@@ -66,5 +77,29 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function stories(): HasMany
     {
         return $this->hasMany(Story::class);
+    }
+
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * @return HasMany<AuthorApplication, $this>
+     */
+    public function authorApplications(): HasMany
+    {
+        return $this->hasMany(AuthorApplication::class);
+    }
+
+    /**
+     * @return HasMany<Report, $this>
+     */
+    public function reportsFiled(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reporter_id');
     }
 }

@@ -46,8 +46,15 @@ class StoryController extends Controller
             abort(404, 'Story not found.');
         }
 
+        $comments = $story->comments()
+            ->where('status', 'visible')
+            ->with('user:id,name')
+            ->latest()
+            ->get();
+
         return Inertia::render('stories/show', [
             'story' => $story,
+            'comments' => $comments,
         ]);
     }
 }

@@ -1,5 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Library } from 'lucide-react';
+import {
+    BookOpen,
+    ClipboardList,
+    Flag,
+    FolderGit2,
+    LayoutGrid,
+    Library,
+    PenTool,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -34,12 +43,33 @@ export function AppSidebar() {
         },
     ];
 
-    if (auth?.user?.role === 'admin') {
+    if (auth?.user?.role === 'author' || auth?.user?.role === 'admin') {
         mainNavItems.push({
-            title: 'Manage Stories',
-            href: '/admin/stories',
+            title: 'My Stories',
+            href: '/author/stories',
             icon: BookOpen,
         });
+    }
+
+    if (auth?.user?.role === 'user') {
+        mainNavItems.push({
+            title: 'Become Author',
+            href: '/author/apply',
+            icon: PenTool,
+        });
+    }
+
+    if (auth?.user?.role === 'admin') {
+        mainNavItems.push(
+            { title: 'Manage Stories', href: '/admin/stories', icon: BookOpen },
+            { title: 'Users', href: '/admin/users', icon: Users },
+            { title: 'Reports', href: '/admin/reports', icon: Flag },
+            {
+                title: 'Applications',
+                href: '/admin/author-applications',
+                icon: ClipboardList,
+            },
+        );
     }
 
     const footerNavItems: NavItem[] = [

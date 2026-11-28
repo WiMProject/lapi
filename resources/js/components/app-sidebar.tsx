@@ -18,7 +18,9 @@ import stories from '@/routes/stories';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth } = usePage().props as { auth: { user: { role?: string } | null } };
+    const { auth } = usePage().props as {
+        auth: { user: { role?: string } | null };
+    };
     const mainNavItems: NavItem[] = [
         {
             title: 'Dashboard',

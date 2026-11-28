@@ -17,7 +17,11 @@ type Paginator<T> = {
     last_page: number;
 };
 
-export default function AdminStoriesIndex({ stories: paginator }: { stories: Paginator<Story> }) {
+export default function AdminStoriesIndex({
+    stories: paginator,
+}: {
+    stories: Paginator<Story>;
+}) {
     const destroy = (id: number) => {
         if (!confirm('Delete this story?')) return;
         router.delete(admin.stories.destroy.url(id));
@@ -46,17 +50,29 @@ export default function AdminStoriesIndex({ stories: paginator }: { stories: Pag
                         <table className="w-full text-sm">
                             <thead className="bg-muted/50">
                                 <tr>
-                                    <th className="px-4 py-3 text-left">Title</th>
-                                    <th className="px-4 py-3 text-left">Status</th>
-                                    <th className="px-4 py-3 text-left">Author</th>
-                                    <th className="px-4 py-3 text-left">Published</th>
-                                    <th className="px-4 py-3 text-right">Actions</th>
+                                    <th className="px-4 py-3 text-left">
+                                        Title
+                                    </th>
+                                    <th className="px-4 py-3 text-left">
+                                        Status
+                                    </th>
+                                    <th className="px-4 py-3 text-left">
+                                        Author
+                                    </th>
+                                    <th className="px-4 py-3 text-left">
+                                        Published
+                                    </th>
+                                    <th className="px-4 py-3 text-right">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {paginator.data.map((story) => (
                                     <tr key={story.id} className="border-t">
-                                        <td className="px-4 py-3 font-medium">{story.title}</td>
+                                        <td className="px-4 py-3 font-medium">
+                                            {story.title}
+                                        </td>
                                         <td className="px-4 py-3">
                                             <span
                                                 className={`rounded-full px-2 py-0.5 text-xs ${
@@ -68,25 +84,35 @@ export default function AdminStoriesIndex({ stories: paginator }: { stories: Pag
                                                 {story.status}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3">{story.author?.name ?? '-'}</td>
+                                        <td className="px-4 py-3">
+                                            {story.author?.name ?? '-'}
+                                        </td>
                                         <td className="px-4 py-3">
                                             {story.published_at
-                                                ? new Date(story.published_at).toLocaleDateString()
+                                                ? new Date(
+                                                      story.published_at,
+                                                  ).toLocaleDateString()
                                                 : '-'}
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <div className="flex justify-end gap-2">
                                                 <Link
-                                                    href={admin.stories.edit.url(story)}
+                                                    href={admin.stories.edit.url(
+                                                        story,
+                                                    )}
                                                     className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
                                                 >
-                                                    <Pencil className="h-3 w-3" /> Edit
+                                                    <Pencil className="h-3 w-3" />{' '}
+                                                    Edit
                                                 </Link>
                                                 <button
-                                                    onClick={() => destroy(story.id)}
+                                                    onClick={() =>
+                                                        destroy(story.id)
+                                                    }
                                                     className="inline-flex items-center gap-1 rounded-md border border-destructive px-2 py-1 text-xs text-destructive"
                                                 >
-                                                    <Trash2 className="h-3 w-3" /> Delete
+                                                    <Trash2 className="h-3 w-3" />{' '}
+                                                    Delete
                                                 </button>
                                             </div>
                                         </td>

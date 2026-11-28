@@ -17,7 +17,10 @@ export default function StoryShow({ story }: { story: Story }) {
         <>
             <Head title={story.title} />
             <article className="mx-auto w-full max-w-3xl px-4 py-8">
-                <Link href={stories.index.url()} className="text-sm text-muted-foreground hover:underline">
+                <Link
+                    href={stories.index.url()}
+                    className="text-sm text-muted-foreground hover:underline"
+                >
                     ← Back to stories
                 </Link>
 
@@ -33,15 +36,21 @@ export default function StoryShow({ story }: { story: Story }) {
                 <div className="mt-2 text-sm text-muted-foreground">
                     {story.author?.name ?? 'Unknown'}
                     {story.published_at && (
-                        <span> · {new Date(story.published_at).toLocaleDateString()}</span>
+                        <span>
+                            {' '}
+                            ·{' '}
+                            {new Date(story.published_at).toLocaleDateString()}
+                        </span>
                     )}
                 </div>
 
                 {story.synopsis && (
-                    <p className="mt-4 text-lg italic text-muted-foreground">{story.synopsis}</p>
+                    <p className="mt-4 text-lg text-muted-foreground italic">
+                        {story.synopsis}
+                    </p>
                 )}
 
-                <div className="prose prose-neutral mt-8 max-w-none whitespace-pre-wrap dark:prose-invert">
+                <div className="prose prose-neutral dark:prose-invert mt-8 max-w-none whitespace-pre-wrap">
                     {story.content}
                 </div>
             </article>

@@ -31,12 +31,19 @@ export default function AdminStoryEdit({ story }: { story: Story }) {
         <>
             <Head title={`Edit: ${story.title}`} />
             <div className="mx-auto w-full max-w-3xl px-4 py-8">
-                <Link href={admin.stories.index.url()} className="text-sm text-muted-foreground hover:underline">
+                <Link
+                    href={admin.stories.index.url()}
+                    className="text-sm text-muted-foreground hover:underline"
+                >
                     ← Back
                 </Link>
                 <h1 className="mt-4 text-2xl font-bold">Edit Story</h1>
 
-                <form onSubmit={submit} className="mt-6 space-y-4" encType="multipart/form-data">
+                <form
+                    onSubmit={submit}
+                    className="mt-6 space-y-4"
+                    encType="multipart/form-data"
+                >
                     {story.cover_image && !data.remove_cover && (
                         <img
                             src={`/storage/${story.cover_image}`}
@@ -46,53 +53,89 @@ export default function AdminStoryEdit({ story }: { story: Story }) {
                     )}
 
                     <div>
-                        <label className="block text-sm font-medium">Title</label>
+                        <label className="block text-sm font-medium">
+                            Title
+                        </label>
                         <input
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
                             className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
-                        {errors.title && <p className="mt-1 text-xs text-destructive">{errors.title}</p>}
+                        {errors.title && (
+                            <p className="mt-1 text-xs text-destructive">
+                                {errors.title}
+                            </p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium">Synopsis</label>
+                        <label className="block text-sm font-medium">
+                            Synopsis
+                        </label>
                         <textarea
                             value={data.synopsis}
-                            onChange={(e) => setData('synopsis', e.target.value)}
+                            onChange={(e) =>
+                                setData('synopsis', e.target.value)
+                            }
                             rows={3}
                             className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
-                        {errors.synopsis && <p className="mt-1 text-xs text-destructive">{errors.synopsis}</p>}
+                        {errors.synopsis && (
+                            <p className="mt-1 text-xs text-destructive">
+                                {errors.synopsis}
+                            </p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium">Content</label>
+                        <label className="block text-sm font-medium">
+                            Content
+                        </label>
                         <textarea
                             value={data.content}
                             onChange={(e) => setData('content', e.target.value)}
                             rows={12}
                             className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
-                        {errors.content && <p className="mt-1 text-xs text-destructive">{errors.content}</p>}
+                        {errors.content && (
+                            <p className="mt-1 text-xs text-destructive">
+                                {errors.content}
+                            </p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium">Cover Image</label>
+                        <label className="block text-sm font-medium">
+                            Cover Image
+                        </label>
                         <input
                             type="file"
                             accept="image/*"
-                            onChange={(e) => setData('cover_image', e.target.files?.[0] ?? null)}
+                            onChange={(e) =>
+                                setData(
+                                    'cover_image',
+                                    e.target.files?.[0] ?? null,
+                                )
+                            }
                             className="mt-1 w-full text-sm"
                         />
-                        {errors.cover_image && <p className="mt-1 text-xs text-destructive">{errors.cover_image}</p>}
+                        {errors.cover_image && (
+                            <p className="mt-1 text-xs text-destructive">
+                                {errors.cover_image}
+                            </p>
+                        )}
                         {story.cover_image && (
                             <label className="mt-2 flex items-center gap-2 text-sm">
                                 <input
                                     type="checkbox"
                                     checked={data.remove_cover}
-                                    onChange={(e) => setData('remove_cover', e.target.checked)}
+                                    onChange={(e) =>
+                                        setData(
+                                            'remove_cover',
+                                            e.target.checked,
+                                        )
+                                    }
                                 />
                                 Remove current cover
                             </label>
@@ -100,7 +143,9 @@ export default function AdminStoryEdit({ story }: { story: Story }) {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium">Status</label>
+                        <label className="block text-sm font-medium">
+                            Status
+                        </label>
                         <select
                             value={data.status}
                             onChange={(e) => setData('status', e.target.value)}
@@ -109,7 +154,11 @@ export default function AdminStoryEdit({ story }: { story: Story }) {
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>
                         </select>
-                        {errors.status && <p className="mt-1 text-xs text-destructive">{errors.status}</p>}
+                        {errors.status && (
+                            <p className="mt-1 text-xs text-destructive">
+                                {errors.status}
+                            </p>
+                        )}
                     </div>
 
                     <div className="flex gap-2">

@@ -30,7 +30,11 @@ export default function StoriesIndex() {
 
     const submitSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        router.get(stories.index.url(), { q }, { preserveState: true, replace: true });
+        router.get(
+            stories.index.url(),
+            { q },
+            { preserveState: true, replace: true },
+        );
     };
 
     return (
@@ -94,7 +98,9 @@ export default function StoriesIndex() {
                                         {story.published_at && (
                                             <span>
                                                 ·{' '}
-                                                {new Date(story.published_at).toLocaleDateString()}
+                                                {new Date(
+                                                    story.published_at,
+                                                ).toLocaleDateString()}
                                             </span>
                                         )}
                                     </div>

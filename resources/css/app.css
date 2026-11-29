@@ -59,6 +59,10 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-role: var(--role);
+    --color-role-soft: var(--role-soft);
+    --color-role-ink: var(--role-ink);
 }
 
 :root {
@@ -132,6 +136,77 @@
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* Role accents: the same components feel different for each workspace. */
+:root,
+[data-role='reader'] {
+    --role: oklch(0.56 0.19 275);
+    --role-soft: oklch(0.955 0.025 275);
+    --role-ink: oklch(0.4 0.15 275);
+
+    --primary: var(--role);
+    --primary-foreground: oklch(0.99 0 0);
+    --ring: var(--role);
+    --accent: var(--role-soft);
+    --accent-foreground: var(--role-ink);
+    --sidebar-primary: var(--role);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: var(--role-soft);
+    --sidebar-accent-foreground: var(--role-ink);
+    --sidebar-ring: var(--role);
+    --chart-1: var(--role);
+}
+
+[data-role='author'] {
+    --role: oklch(0.61 0.13 160);
+    --role-soft: oklch(0.955 0.035 160);
+    --role-ink: oklch(0.43 0.1 160);
+
+    --primary: var(--role);
+    --primary-foreground: oklch(0.99 0 0);
+    --ring: var(--role);
+    --accent: var(--role-soft);
+    --accent-foreground: var(--role-ink);
+    --sidebar-primary: var(--role);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: var(--role-soft);
+    --sidebar-accent-foreground: var(--role-ink);
+    --sidebar-ring: var(--role);
+    --chart-1: var(--role);
+}
+
+[data-role='admin'] {
+    --role: oklch(0.56 0.19 18);
+    --role-soft: oklch(0.958 0.03 18);
+    --role-ink: oklch(0.45 0.16 18);
+
+    --primary: var(--role);
+    --primary-foreground: oklch(0.99 0 0);
+    --ring: var(--role);
+    --accent: var(--role-soft);
+    --accent-foreground: var(--role-ink);
+    --sidebar-primary: var(--role);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: var(--role-soft);
+    --sidebar-accent-foreground: var(--role-ink);
+    --sidebar-ring: var(--role);
+    --chart-1: var(--role);
+}
+
+.dark[data-role='reader'] {
+    --role-soft: oklch(0.28 0.06 275);
+    --role-ink: oklch(0.85 0.08 275);
+}
+
+.dark[data-role='author'] {
+    --role-soft: oklch(0.28 0.055 160);
+    --role-ink: oklch(0.85 0.08 160);
+}
+
+.dark[data-role='admin'] {
+    --role-soft: oklch(0.29 0.07 18);
+    --role-ink: oklch(0.87 0.07 18);
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -140,4 +215,72 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    ::selection {
+        background: var(--role-soft);
+        color: var(--role-ink);
+    }
+
+    [data-sidebar='menu-button'][data-active='true'] {
+        background-color: var(--role-soft);
+        color: var(--role-ink);
+        box-shadow: inset 2px 0 0 0 var(--role);
+    }
+}
+
+/* Lightweight typography for story content (no typography plugin required). */
+.reading-content {
+    line-height: 1.85;
+    color: var(--foreground);
+}
+
+.reading-content p {
+    margin-block: 1.15em;
+}
+
+.reading-content h2,
+.reading-content h3 {
+    margin-block: 1.6em 0.6em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.reading-content h2 {
+    font-size: 1.4em;
+}
+
+.reading-content h3 {
+    font-size: 1.18em;
+}
+
+.reading-content ul,
+.reading-content ol {
+    margin-block: 1em;
+    padding-inline-start: 1.5em;
+}
+
+.reading-content ul {
+    list-style: disc;
+}
+
+.reading-content ol {
+    list-style: decimal;
+}
+
+.reading-content li {
+    margin-block: 0.35em;
+}
+
+.reading-content blockquote {
+    margin-block: 1.5em;
+    border-inline-start: 3px solid var(--role);
+    padding-inline-start: 1em;
+    color: var(--muted-foreground);
+    font-style: italic;
+}
+
+.reading-content a {
+    color: var(--role-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }

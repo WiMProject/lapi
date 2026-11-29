@@ -1,5 +1,20 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AppPage } from '@/components/app-page';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
+import { Pagination, type PaginationLinks } from '@/components/pagination';
+import { StatusBadge } from '@/components/status-badge';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import author from '@/routes/author';
 
 type Story = {
@@ -13,133 +28,146 @@ type Story = {
 
 type Paginator<T> = {
     data: T[];
-    links: { url: string | null; label: string; active: boolean }[];
+    links: PaginationLinks[];
     last_page: number;
 };
 
-export default function AdminStoriesIndex({
+export default function AuthorStoriesIndex({
     stories: paginator,
 }: {
     stories: Paginator<Story>;
 }) {
     const destroy = (id: number) => {
-        if (!confirm('Delete this story?')) return;
+        if (!confirm('Delete this story?')) {
+            return;
+        }
         router.delete(author.stories.destroy.url(id));
     };
 
     return (
         <>
-            <Head title="Manage Stories" />
-            <div className="mx-auto w-full max-w-6xl px-4 py-8">
-                <div className="mb-6 flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">Manage Stories</h1>
-                    <Link
-                        href={author.stories.create.url()}
-                        className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground"
-                    >
-                        <Plus className="h-4 w-4" /> New Story
-                    </Link>
-                </div>
+            <Head title="My Stories" />
+            <AppPage>
+                <PageHeader
+                    eyebrow="Author studio"
+                    title="Cerita Saya"
+                    description="Kelola draf dan cerita terbit, termasuk bab-bab di dalamnya."
+                    icon={BookOpen}
+                    actions={
+                        <Button asChild>
+                            <Link href={author.stories.create.url()}>
+                                <Plus className="size-4" /> Cerita baru
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {paginator.data.length === 0 ? (
-                    <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
-                        No stories yet.
-                    </div>
+                    <EmptyState
+                        icon={BookOpen}
+                        title="Belum ada cerita"
+                        description="Cerita pertamamu bisa dimulai dari sini."
+                        action={
+                            <Button asChild size="sm">
+                                <Link href={author.stories.create.url()}>
+                                    <Plus className="size-4" /> Buat cerita
+                                </Link>
+                            </Button>
+                        }
+                    />
                 ) : (
-                    <div className="overflow-x-auto rounded-lg border">
-                        <table className="w-full text-sm">
-                            <thead className="bg-muted/50">
-                                <tr>
-                                    <th className="px-4 py-3 text-left">
-                                        Title
-                                    </th>
-                                    <th className="px-4 py-3 text-left">
-                                        Status
-                                    </th>
-                                    <th className="px-4 py-3 text-left">
-                                        Author
-                                    </th>
-                                    <th className="px-4 py-3 text-left">
-                                        Published
-                                    </th>
-                                    <th className="px-4 py-3 text-right">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                    <Card className="border-border/70 p-0 shadow-sm">
+                        <Table>
+                            <TableHeader>
+                                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                                    <TableHead>Judul</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Diterbitkan</TableHead>
+                                    <TableHead className="text-right">
+                                        Aksi
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {paginator.data.map((story) => (
-                                    <tr key={story.id} className="border-t">
-                                        <td className="px-4 py-3 font-medium">
-                                            {story.title}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-xs ${
-                                                    story.status === 'published'
-                                                        ? 'bg-green-100 text-green-700'
-                                                        : 'bg-yellow-100 text-yellow-700'
-                                                }`}
+                                    <TableRow key={story.id}>
+                                        <TableCell>
+                                            <Link
+                                                href={author.stories.edit.url(
+                                                    story,
+                                                )}
+                                                className="font-medium transition hover:text-role"
                                             >
-                                                {story.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {story.author?.name ?? '-'}
-                                        </td>
-                                        <td className="px-4 py-3">
+                                                {story.title}
+                                            </Link>
+                                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                                /{story.slug}
+                                            </p>
+                                        </TableCell>
+                                        <TableCell>
+                                            <StatusBadge
+                                                status={story.status}
+                                            />
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
                                             {story.published_at
                                                 ? new Date(
                                                       story.published_at,
                                                   ).toLocaleDateString()
                                                 : '-'}
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
+                                        </TableCell>
+                                        <TableCell>
                                             <div className="flex justify-end gap-2">
-                                                <Link
-                                                    href={author.stories.edit.url(
-                                                        story,
-                                                    )}
-                                                    className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                    size="sm"
                                                 >
-                                                    <Pencil className="h-3 w-3" />{' '}
-                                                    Edit
-                                                </Link>
-                                                <button
+                                                    <Link
+                                                        href={author.stories.edit.url(
+                                                            story,
+                                                        )}
+                                                    >
+                                                        <Pencil className="size-3.5" />{' '}
+                                                        Edit
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                    size="sm"
+                                                >
+                                                    <Link
+                                                        href={author.stories.chapters.index.url(
+                                                            story.id,
+                                                        )}
+                                                    >
+                                                        <BookOpen className="size-3.5" />{' '}
+                                                        Bab
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive hover:text-destructive"
                                                     onClick={() =>
                                                         destroy(story.id)
                                                     }
-                                                    className="inline-flex items-center gap-1 rounded-md border border-destructive px-2 py-1 text-xs text-destructive"
                                                 >
-                                                    <Trash2 className="h-3 w-3" />{' '}
-                                                    Delete
-                                                </button>
+                                                    <Trash2 className="size-4" />
+                                                </Button>
                                             </div>
-                                        </td>
-                                    </tr>
+                                        </TableCell>
+                                    </TableRow>
                                 ))}
-                            </tbody>
-                        </table>
-                    </div>
+                            </TableBody>
+                        </Table>
+                    </Card>
                 )}
 
-                {paginator.last_page > 1 && (
-                    <nav className="mt-6 flex flex-wrap justify-center gap-2">
-                        {paginator.links.map((link, i) => (
-                            <Link
-                                key={i}
-                                href={link.url ?? '#'}
-                                className={`rounded-md border px-3 py-1 text-sm ${
-                                    link.active
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'bg-background'
-                                } ${!link.url ? 'pointer-events-none opacity-50' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ))}
-                    </nav>
-                )}
-            </div>
+                <Pagination links={paginator.links} />
+            </AppPage>
         </>
     );
 }

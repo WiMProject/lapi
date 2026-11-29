@@ -1,10 +1,25 @@
 import { Head, router } from '@inertiajs/react';
+import { Check, ClipboardList, X } from 'lucide-react';
+import { AppPage } from '@/components/app-page';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
+import { StatusBadge } from '@/components/status-badge';
 import admin from '@/routes/admin';
+
+type Application = {
+    id: number;
+    reason: string;
+    status: string;
+    review_notes?: string | null;
+    user?: { id: number; name: string; email: string } | null;
+};
 
 export default function AdminAuthorApplicationsIndex({
     applications,
 }: {
-    applications: any;
+    applications: { data: Application[] };
 }) {
     const review = (id: number, status: string) => {
         router.patch(admin.authorApplications.update.url(id), {
@@ -16,47 +31,89 @@ export default function AdminAuthorApplicationsIndex({
     return (
         <>
             <Head title="Author Applications" />
-            <div className="mx-auto w-full max-w-6xl px-4 py-8">
-                <h1 className="mb-6 text-2xl font-bold">Author Applications</h1>
-                <div className="space-y-4">
-                    {applications.data.map((app: any) => (
-                        <div key={app.id} className="rounded-lg border p-4">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="font-medium">
-                                        {app.user?.name}
+            <AppPage>
+                <PageHeader
+                    eyebrow="Moderasi"
+                    title="Pengajuan Penulis"
+                    description="Tinjau permohonan menjadi penulis dan berikan keputusan."
+                    icon={ClipboardList}
+                />
+
+                {applications.data.length === 0 ? (
+                    <EmptyState
+                        icon={ClipboardList}
+                        title="Tidak ada pengajuan"
+                        description="Pengajuan baru dari pengguna akan muncul di sini."
+                    />
+                ) : (
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        {applications.data.map((application) => (
+                            <Card
+                                key={application.id}
+                                className="border-border/70 shadow-sm"
+                            >
+                                <CardContent className="p-5">
+                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                        <div>
+                                            <p className="text-sm font-semibold">
+                                                {application.user?.name ??
+                                                    'Unknown'}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {application.user?.email}
+                                            </p>
+                                        </div>
+                                        <StatusBadge
+                                            status={application.status}
+                                        />
+                                    </div>
+
+                                    <p className="mt-4 rounded-lg bg-muted/50 p-3 text-sm leading-relaxed">
+                                        {application.reason}
                                     </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {app.user?.email}
-                                    </p>
-                                </div>
-                                <span className="text-sm">{app.status}</span>
-                            </div>
-                            <p className="mt-3 text-sm">{app.reason}</p>
-                            {app.status === 'pending' && (
-                                <div className="mt-3 flex gap-2">
-                                    <button
-                                        onClick={() =>
-                                            review(app.id, 'approved')
-                                        }
-                                        className="rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground"
-                                    >
-                                        Approve
-                                    </button>
-                                    <button
-                                        onClick={() =>
-                                            review(app.id, 'rejected')
-                                        }
-                                        className="rounded-md border px-3 py-1 text-xs"
-                                    >
-                                        Reject
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            </div>
+
+                                    {application.review_notes && (
+                                        <p className="mt-3 text-xs text-muted-foreground">
+                                            Catatan: {application.review_notes}
+                                        </p>
+                                    )}
+
+                                    {application.status === 'pending' && (
+                                        <div className="mt-4 flex gap-2">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() =>
+                                                    review(
+                                                        application.id,
+                                                        'approved',
+                                                    )
+                                                }
+                                            >
+                                                <Check className="size-3.5" />{' '}
+                                                Setujui
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    review(
+                                                        application.id,
+                                                        'rejected',
+                                                    )
+                                                }
+                                            >
+                                                <X className="size-3.5" /> Tolak
+                                            </Button>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                )}
+            </AppPage>
         </>
     );
 }

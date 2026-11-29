@@ -1,6 +1,8 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { RoleBadge } from '@/components/role-badge';
+import { normalizeRole } from '@/lib/role-theme';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -30,13 +32,21 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { auth } = usePage().props as {
+        auth?: { user?: { role?: string } | null } | null;
+    };
 
     return (
         <div className="px-4 py-6">
-            <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <Heading
+                    title="Settings"
+                    description="Kelola profil, keamanan, dan tampilan akunmu"
+                />
+                {auth?.user && (
+                    <RoleBadge role={normalizeRole(auth.user.role)} />
+                )}
+            </div>
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">

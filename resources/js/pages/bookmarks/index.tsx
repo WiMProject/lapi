@@ -1,48 +1,71 @@
 import { Head, Link } from '@inertiajs/react';
+import { Bookmark, Library } from 'lucide-react';
+import { AppPage } from '@/components/app-page';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
+import { Pagination, type PaginationLinks } from '@/components/pagination';
+import { StoryCard, type StoryCardData } from '@/components/story-card';
 import stories from '@/routes/stories';
 
-export default function BookmarksIndex({ bookmarks }: { bookmarks: any }) {
+type BookmarkItem = {
+    id: number;
+    story: StoryCardData;
+};
+
+type Paginator<T> = {
+    data: T[];
+    links: PaginationLinks[];
+    last_page: number;
+    total?: number;
+};
+
+export default function BookmarksIndex({
+    bookmarks,
+}: {
+    bookmarks: Paginator<BookmarkItem>;
+}) {
     return (
         <>
             <Head title="Bookmarks" />
-            <div className="mx-auto w-full max-w-6xl px-4 py-8">
-                <h1 className="mb-6 text-2xl font-bold">My Bookmarks</h1>
+            <AppPage>
+                <PageHeader
+                    eyebrow="Koleksi pribadi"
+                    title="Bookmark Saya"
+                    description="Cerita yang kamu simpan untuk dibaca lagi nanti."
+                    icon={Bookmark}
+                    actions={
+                        <Button asChild variant="outline">
+                            <Link href={stories.index.url()}>
+                                <Library className="size-4" /> Cari cerita
+                            </Link>
+                        </Button>
+                    }
+                />
+
                 {bookmarks.data.length === 0 ? (
-                    <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
-                        No bookmarks yet.
-                    </div>
+                    <EmptyState
+                        icon={Bookmark}
+                        title="Belum ada cerita tersimpan"
+                        description="Tekan tombol simpan pada halaman cerita untuk menambahkannya ke sini."
+                        action={
+                            <Button asChild size="sm">
+                                <Link href={stories.index.url()}>
+                                    Jelajahi cerita
+                                </Link>
+                            </Button>
+                        }
+                    />
                 ) : (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {bookmarks.data.map((bm: any) => (
-                            <Link
-                                key={bm.id}
-                                href={stories.show.url(bm.story.slug)}
-                                className="group overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition hover:shadow-md"
-                            >
-                                {bm.story.cover_image ? (
-                                    <img
-                                        src={`/storage/${bm.story.cover_image}`}
-                                        alt={bm.story.title}
-                                        className="h-40 w-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="flex h-40 w-full items-center justify-center bg-muted text-muted-foreground">
-                                        No cover
-                                    </div>
-                                )}
-                                <div className="p-4">
-                                    <h2 className="line-clamp-2 text-lg font-semibold group-hover:text-primary">
-                                        {bm.story.title}
-                                    </h2>
-                                    <p className="mt-2 text-xs text-muted-foreground">
-                                        {bm.story.author?.name ?? 'Unknown'}
-                                    </p>
-                                </div>
-                            </Link>
+                        {bookmarks.data.map((item) => (
+                            <StoryCard key={item.id} story={item.story} />
                         ))}
                     </div>
                 )}
-            </div>
+
+                <Pagination links={bookmarks.links} />
+            </AppPage>
         </>
     );
 }

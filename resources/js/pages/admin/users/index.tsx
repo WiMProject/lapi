@@ -1,7 +1,36 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { Trash2, Users } from 'lucide-react';
+import { AppPage } from '@/components/app-page';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/page-header';
+import { RoleBadge } from '@/components/role-badge';
+import { StatusBadge } from '@/components/status-badge';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { normalizeRole } from '@/lib/role-theme';
+import { cn } from '@/lib/utils';
 import admin from '@/routes/admin';
 
-export default function AdminUsersIndex({ users }: { users: any }) {
+type User = {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    status: string;
+};
+
+export default function AdminUsersIndex({
+    users,
+}: {
+    users: { data: User[] };
+}) {
     const updateRole = (id: number, role: string) => {
         router.patch(admin.users.update.url(id), {
             role,
@@ -13,49 +42,93 @@ export default function AdminUsersIndex({ users }: { users: any }) {
     return (
         <>
             <Head title="Manage Users" />
-            <div className="mx-auto w-full max-w-6xl px-4 py-8">
-                <h1 className="mb-6 text-2xl font-bold">Manage Users</h1>
-                <div className="overflow-x-auto rounded-lg border">
-                    <table className="w-full text-sm">
-                        <thead className="bg-muted/50">
-                            <tr>
-                                <th className="px-4 py-3 text-left">Name</th>
-                                <th className="px-4 py-3 text-left">Email</th>
-                                <th className="px-4 py-3 text-left">Role</th>
-                                <th className="px-4 py-3 text-left">Status</th>
-                                <th className="px-4 py-3 text-right">
-                                    Actions
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {users.data.map((user: any) => (
-                                <tr key={user.id} className="border-t">
-                                    <td className="px-4 py-3 font-medium">
-                                        {user.name}
-                                    </td>
-                                    <td className="px-4 py-3">{user.email}</td>
-                                    <td className="px-4 py-3">{user.role}</td>
-                                    <td className="px-4 py-3">{user.status}</td>
-                                    <td className="px-4 py-3 text-right">
-                                        <div className="flex justify-end gap-2">
-                                            {['user', 'author', 'admin'].map(
-                                                (role) => (
-                                                    <button
-                                                        key={role}
-                                                        onClick={() =>
-                                                            updateRole(
-                                                                user.id,
-                                                                role,
-                                                            )
-                                                        }
-                                                        className="rounded-md border px-2 py-1 text-xs"
-                                                    >
-                                                        {role}
-                                                    </button>
-                                                ),
-                                            )}
-                                            <button
+            <AppPage>
+                <PageHeader
+                    eyebrow="Administrasi"
+                    title="Kelola Pengguna"
+                    description="Atur peran pengguna dan pantau status akun mereka."
+                    icon={Users}
+                    actions={
+                        <Button asChild variant="outline">
+                            <Link href={admin.stories.index.url()}>
+                                Kelola cerita
+                            </Link>
+                        </Button>
+                    }
+                />
+
+                <Card className="border-border/70 p-0 shadow-sm">
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="bg-muted/40 hover:bg-muted/40">
+                                <TableHead>Nama</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Peran</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead className="text-right">
+                                    Aksi
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {users.data.map((user) => (
+                                <TableRow key={user.id}>
+                                    <TableCell>
+                                        <div className="flex items-center gap-3">
+                                            <span className="flex size-8 items-center justify-center rounded-full bg-role-soft text-xs font-semibold text-role">
+                                                {user.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+                                            </span>
+                                            <span className="font-medium">
+                                                {user.name}
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-xs text-muted-foreground">
+                                        {user.email}
+                                    </TableCell>
+                                    <TableCell>
+                                        <RoleBadge
+                                            role={normalizeRole(user.role)}
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <StatusBadge status={user.status} />
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex flex-wrap justify-end gap-1.5">
+                                            {(
+                                                [
+                                                    'user',
+                                                    'author',
+                                                    'admin',
+                                                ] as const
+                                            ).map((role) => (
+                                                <button
+                                                    key={role}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateRole(
+                                                            user.id,
+                                                            role,
+                                                        )
+                                                    }
+                                                    className={cn(
+                                                        'rounded-md border px-2 py-1 text-[11px] font-medium transition',
+                                                        user.role === role
+                                                            ? 'border-role bg-role text-primary-foreground'
+                                                            : 'bg-card text-muted-foreground hover:border-role/40 hover:text-foreground',
+                                                    )}
+                                                >
+                                                    {role}
+                                                </button>
+                                            ))}
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                className="text-destructive hover:text-destructive"
                                                 onClick={() =>
                                                     router.delete(
                                                         admin.users.destroy.url(
@@ -63,23 +136,21 @@ export default function AdminUsersIndex({ users }: { users: any }) {
                                                         ),
                                                     )
                                                 }
-                                                className="rounded-md border border-destructive px-2 py-1 text-xs text-destructive"
                                             >
-                                                Delete
-                                            </button>
+                                                <Trash2 className="size-4" />
+                                            </Button>
                                         </div>
-                                    </td>
-                                </tr>
+                                    </TableCell>
+                                </TableRow>
                             ))}
-                        </tbody>
-                    </table>
-                </div>
-                <div className="mt-4 text-sm text-muted-foreground">
-                    <Link href={admin.stories.index.url()}>
-                        Back to stories
-                    </Link>
-                </div>
-            </div>
+                        </TableBody>
+                    </Table>
+                    <CardContent className="border-t py-3 text-xs text-muted-foreground">
+                        Klik peran untuk mengubah akses pengguna secara
+                        langsung.
+                    </CardContent>
+                </Card>
+            </AppPage>
         </>
     );
 }

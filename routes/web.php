@@ -14,6 +14,7 @@ use App\Http\Controllers\AuthorProfileController;
 use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\ReportController;
@@ -39,13 +40,17 @@ Route::post('/stories/{story}/ratings', [RatingController::class, 'store'])->nam
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::prefix('author')->name('author.')->middleware('author')->group(function () {
-        Route::resource('stories', AuthorStoryController::class);
-        Route::resource('stories.chapters', AuthorChapterController::class)->shallow();
+    Route::prefix('author')->name('author.')->group(function () {
+        // Pengajuan penulis harus bisa diakses pembaca biasa, jadi di luar middleware 'author'.
         Route::get('apply', [AuthorApplicationController::class, 'create'])->name('apply.create');
         Route::post('apply', [AuthorApplicationController::class, 'store'])->name('apply.store');
+
+        Route::middleware('author')->group(function () {
+            Route::resource('stories', AuthorStoryController::class);
+            Route::resource('stories.chapters', AuthorChapterController::class)->shallow();
+        });
     });
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
